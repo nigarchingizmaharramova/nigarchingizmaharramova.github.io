@@ -1,19 +1,28 @@
 /* Set this to the public GoatCounter site code (not an API token). */
 (() => {
   'use strict';
-  const siteCode = '';
+  const siteCode = 'nigarchingizmaharramova';
   const target = document.querySelector('[data-article-views]');
-  if (!target || !/^[a-z0-9][a-z0-9-]*$/i.test(siteCode)) return;
+  if (!/^[a-z0-9][a-z0-9-]*$/i.test(siteCode)) return;
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
   const canonical = document.querySelector('link[rel="canonical"]');
   const path = canonical ? new URL(canonical.href).pathname : location.pathname;
   const base = 'https://' + siteCode + '.goatcounter.com';
+  // Count clicks on PDF links as separate events (must be set before count.js loads).
+  document.querySelectorAll('a[href]').forEach(a => {
+    const url = new URL(a.href, location.href);
+    if (!/\.pdf$/i.test(url.pathname)) return;
+    const own = url.hostname.replace(/^www\./, '') === location.hostname.replace(/^www\./, '');
+    a.dataset.goatcounterClick = own ? 'PDF: ' + url.pathname.slice(1) : 'PDF (publisher): ' + url.hostname + url.pathname;
+    a.dataset.goatcounterTitle = document.title;
+  });
   const script = document.createElement('script');
   script.async = true;
   script.src = 'https://gc.zgo.at/count.js';
   script.dataset.goatcounter = base + '/count';
   script.dataset.goatcounterSettings = JSON.stringify({path: path});
   document.head.append(script);
+  if (!target) return;
   fetch(base + '/counter/' + encodeURIComponent(path) + '.json', {credentials:'omit'})
     .then(response => { if (!response.ok) throw new Error('Counter unavailable'); return response.json(); })
     .then(data => {
