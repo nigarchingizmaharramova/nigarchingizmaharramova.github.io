@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const siteCode = 'nigarchingizmaharramova';
-  const target = document.querySelector('[data-article-views]');
+  let target = document.querySelector('[data-article-views]');
   if (!/^[a-z0-9][a-z0-9-]*$/i.test(siteCode)) return;
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
   const canonical = document.querySelector('link[rel="canonical"]');
@@ -22,8 +22,20 @@
   script.dataset.goatcounter = base + '/count';
   script.dataset.goatcounterSettings = JSON.stringify({path: path});
   document.head.append(script);
+  // The home page has no article counter: show the total for the whole site in its footer.
+  const isHome = !target && (path === '/' || path === '/index.html');
+  if (isHome) {
+    const footer = document.querySelector('footer');
+    if (footer) {
+      target = document.createElement('div');
+      target.className = 'article-views';
+      target.hidden = true;
+      target.style.cssText = 'border-top:0;margin-top:8px;padding-top:0';
+      footer.append(target);
+    }
+  }
   if (!target) return;
-  fetch(base + '/counter/' + encodeURIComponent(path) + '.json', {credentials:'omit'})
+  fetch(base + '/counter/' + (isHome ? 'TOTAL' : encodeURIComponent(path)) + '.json', {credentials:'omit'})
     .then(response => { if (!response.ok) throw new Error('Counter unavailable'); return response.json(); })
     .then(data => {
       if (typeof data.count !== 'string' && typeof data.count !== 'number') return;
@@ -33,6 +45,6 @@
       const eye=document.createElementNS(ns,'svg'); eye.setAttribute('viewBox','0 0 24 24');eye.setAttribute('aria-hidden','true');
       const shape=document.createElementNS(ns,'path');shape.setAttribute('d','M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z');eye.append(shape);
       const pupil=document.createElementNS(ns,'circle');pupil.setAttribute('cx','12');pupil.setAttribute('cy','12');pupil.setAttribute('r','3');eye.append(pupil);
-      target.replaceChildren(eye,document.createTextNode(count+(count==='1'?' view':' views')));target.hidden=false;
+      target.replaceChildren(eye,document.createTextNode((isHome?'Total views: '+count:count+(count==='1'?' view':' views'))));target.hidden=false;
     }).catch(() => {});
 })();
