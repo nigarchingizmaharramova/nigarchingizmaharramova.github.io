@@ -33,6 +33,6 @@
       const eye=document.createElementNS(ns,'svg'); eye.setAttribute('viewBox','0 0 24 24');eye.setAttribute('aria-hidden','true');
       const shape=document.createElementNS(ns,'path');shape.setAttribute('d','M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z');eye.append(shape);
       const pupil=document.createElementNS(ns,'circle');pupil.setAttribute('cx','12');pupil.setAttribute('cy','12');pupil.setAttribute('r','3');eye.append(pupil);
-      target.replaceChildren(eye,document.createTextNode(count+' views'));target.hidden=false;
+      target.replaceChildren(eye,document.createTextNode(count+(count==='1'?' view':' views')));target.hidden=false;
     }).catch(() => {});
 })();
